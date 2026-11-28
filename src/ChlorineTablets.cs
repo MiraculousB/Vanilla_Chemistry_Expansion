@@ -153,6 +153,11 @@ public static class ChemFinisherCanisterSlotPatch
 }
 
 // A canister can only feed the tablet recipe, and the tablet recipe only takes a canister.
+// Priority.First: other mods prefix the same method and return false to replace the whole reagent check with
+// their own (More Device Upgrades does, for its reagent multiplier). A Normal-priority prefix here would be
+// skipped by theirs, and every canister would read as an empty container. Running first keeps the canister
+// verdict ours; for liquid containers this prefix still returns true, so the other prefixes run as before.
+[HarmonyPriority(Priority.First)]
 [HarmonyPatch(typeof(MachineChemFinisher), "CanOutput")]
 public static class ChemFinisherCanisterOutputPatch
 {
