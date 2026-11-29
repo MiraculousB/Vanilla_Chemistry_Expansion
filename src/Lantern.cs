@@ -37,6 +37,10 @@ public static class Lantern
     public const double CONTAMINANT_EFFECT = 1.15;
     public const int WATER_USE = 100;
 
+    // Base seed return by health, as vanilla Kotton: 1 up to 50, 1 plus a 50% chance of a second at 51-80,
+    // 2 above 80. Each request then passes through the Fertile/Infertile seed-yield multiplier.
+    public const int SECOND_SEED_CHANCE = 50;
+
     // Capsaicin per normal chili at gene rank 1; rank 3 (innate) gives 0.5 x 3^0.75 = about 1.14 mL,
     // so a harvest of 8 normal chilis makes about 9 mL, five pharma-grade vials.
     public const float CAPSAICIN_ML_RANK_ONE = 0.5f;
@@ -228,12 +232,26 @@ public static class Lantern
             .OnHarvest(Harvest);
     }
 
-    // One seed back (annual), then chilis sized by plant health like Kotton and Xinke.
+    // Seed return by plant health (annual), then chilis sized by plant health like Kotton and Xinke.
     private static void Harvest(PlantHarvestContext ctx)
     {
-        ctx.OutputById(SEED_ID, 1);
+        ctx.OutputById(SEED_ID, SeedReturn(ctx.health));
         PlantHarvest.SizeSplit split = PlantHarvest.SplitByHealth(ctx.harvestCount, ctx.health, true, false, 0);
         PlantHarvest.OutputSplit(ctx, split, () => HarvestChili(SMALL), () => HarvestChili(NORMAL), () => HarvestChili(LARGE), null);
+    }
+
+    // Same curve as vanilla Kotton: a healthy stand yields a surplus seed, and very healthy ones two.
+    private static int SeedReturn(int health)
+    {
+        if (health <= 50)
+        {
+            return 1;
+        }
+        if (health <= 80)
+        {
+            return RNG.Roll(SECOND_SEED_CHANCE) ? 2 : 1;
+        }
+        return 2;
     }
 
     // Built directly, so do what DirectoryMaster.Item does for vanilla harvests (see Xinke.HarvestLeaf).
