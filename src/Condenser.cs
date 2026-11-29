@@ -5,7 +5,7 @@
 // switches (blue = on, red = off; switching one on switches the others off). Right-click the still to take the
 // condenser off again.
 // What boils off the container on the still's plate (vanilla HandleBoilingReaction) goes into the condenser's vapour
-// chamber: 1 L, first in first out (when it is full, the oldest vapour is pushed out and lost). The mode decides how the
+// chamber: 5 L (1 L up to 1.11.1), first in first out (when it is full, the oldest vapour is pushed out and lost). The mode decides how the
 // vapour is condensed into the collecting container, oldest first:
 //   - coil: once a night, 1 mL for every 8 mL of coolant; the coolant is not used up;
 //   - evaporative: gradually (5% of the chamber a second, at least 1 mL), using up 4 mL of coolant per mL; only
@@ -33,8 +33,8 @@ public static class Condenser
     public const long PLATE_VALUE = 250;                    // the vanilla heating plate's
     public const double CONDENSATE_TEMP = 30.0;             // what the collected liquid arrives at
 
-    public const int VAPOUR_CAPACITY_UL = 1000000;          // the vapour chamber
-    private const int VAPOUR_BUCKET_UL = 10000;             // first in first out in steps of 10 mL
+    public const int VAPOUR_CAPACITY_UL = 5000000;          // the vapour chamber (1 L up to 1.11.1)
+    private const int VAPOUR_BUCKET_UL = 50000;             // first in first out in steps of 50 mL (100 steps)
     public const double COIL_COOLANT_PER_ML = 8.0;          // coil: mL of coolant per mL condensed each night
     public const double EVAPORATIVE_COOLANT_PER_ML = 4.0;   // evaporative: mL of coolant used up per mL condensed
     // Evaporative cooling only runs on base water or better (vanilla's grades: pure, high quality, base, ...).
@@ -277,6 +277,7 @@ public static class Condenser
                 Condense(self, false);
                 Refresh(self);
             };
+            UiGuard.Register(still, delegate { Refresh(still); });
             Action<GameItem, GameInventory, SlotMarker> cycleEnd = still.onCycleEndSlotItemFunc;
             still.onCycleEndSlotItemFunc = delegate(GameItem self, GameInventory inventory, SlotMarker marker)
             {
@@ -894,7 +895,8 @@ public static class Condenser
                     element.HandleInnateModSprite();
                 }
             }
-            if (still.contentWindow == null || !still.contentWindow.IsVisible())
+            // The picture above always; the window's text only while it is shown and its UI still there (UiGuard).
+            if (!UiGuard.Shown(still) || !UiGuard.Alive(ui.Info) || !UiGuard.Alive(ui.Status))
             {
                 return;
             }
@@ -938,7 +940,7 @@ public static class Condenser
         }
         catch (Exception e)
         {
-            Log.Error("still refresh failed", e);
+            UiGuard.Fail(still, "still refresh failed", e);
         }
     }
 

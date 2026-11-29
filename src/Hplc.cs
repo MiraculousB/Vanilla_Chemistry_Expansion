@@ -61,6 +61,8 @@ public static class Hplc
         public MachineryButton SlotHead;
         public MachineryText Notes;
         public MachineryText Status;
+        // The status key of the last second's run, shown when the window is refreshed.
+        public string LastStatus = "hplc_status_no_methanol";
         // Sorting, for this window only: by name or by polarity, high to low or low to high.
         public int SortColumn = COL_POLARITY;
         public bool Descending = true;
@@ -192,9 +194,11 @@ public static class Hplc
                 {
                     Log.Error("HPLC manual failed", e);
                 }
-                Tick(ui);
+                Tick(item, ui);
             };
-            Tick(ui);
+            // The window opens refreshed (UiGuard), and the tick refreshes it only while it is shown.
+            UiGuard.Register(machine, delegate { ShowWindow(machine, ui); });
+            ShowWindow(machine, ui);
             ModHelper.SetSource(machine, DreamToxinMod.MOD_ID, DreamToxinMod.MOD_NAME);
         }
         catch (Exception e)
@@ -297,28 +301,42 @@ public static class Hplc
 
     // ---- every second -----------------------------------------------------------------------------------------------
 
-    private static void Tick(Ui ui)
+    // One second of separation, always; the window only while it is shown.
+    private static void Tick(GameItem machine, Ui ui)
     {
         try
         {
             GameItem sample = ui.Sample.childItem;
             List<Solute> solutes = sample != null && !WaterHelper.IsEmpty(sample) ? Solutes(sample) : new List<Solute>();
-            string status = Run(ui, sample, solutes);
-            // Refresh what is left for the table.
-            if (sample != null && !WaterHelper.IsEmpty(sample))
-            {
-                solutes = Solutes(sample);
-            }
-            else
-            {
-                solutes.Clear();
-            }
-            ShowTable(ui, sample, solutes);
-            ui.Status.SetText(Text.Get(status));
+            ui.LastStatus = Run(ui, sample, solutes);
         }
         catch (Exception e)
         {
-            Log.Error("HPLC tick failed", e);
+            UiGuard.Fail(machine, "HPLC tick failed", e);
+        }
+        if (UiGuard.Shown(machine))
+        {
+            ShowWindow(machine, ui);
+        }
+    }
+
+    // The table (what is left in the sample) and the status, unless the window's UI is gone (UiGuard).
+    private static void ShowWindow(GameItem machine, Ui ui)
+    {
+        try
+        {
+            if (!UiGuard.Alive(ui.Status) || !UiGuard.Alive(ui.Notes))
+            {
+                return;
+            }
+            GameItem sample = ui.Sample.childItem;
+            List<Solute> solutes = sample != null && !WaterHelper.IsEmpty(sample) ? Solutes(sample) : new List<Solute>();
+            ShowTable(ui, sample, solutes);
+            ui.Status.SetText(Text.Get(ui.LastStatus));
+        }
+        catch (Exception e)
+        {
+            UiGuard.Fail(machine, "HPLC window refresh failed", e);
         }
     }
 

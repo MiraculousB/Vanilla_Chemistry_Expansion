@@ -139,7 +139,8 @@ public static class SepFunnel
                 Refresh(item, ui);
             });
 
-            // Keep the container's own temperature tick and refresh the window after it.
+            // Keep the container's own temperature tick and refresh the window after it, while the window is shown
+            // (UiGuard: it opens refreshed, and UI torn down by other mods is never touched).
             Action<GameItem, GameInventory, SlotMarker> containerTick = item.onOneSecondItemFunc;
             item.onOneSecondItemFunc = delegate(GameItem self, GameInventory inventory, SlotMarker marker)
             {
@@ -148,8 +149,12 @@ public static class SepFunnel
                     containerTick(self, inventory, marker);
                 }
                 UpdateLook(self, false);
-                Refresh(self, ui);
+                if (UiGuard.Shown(self))
+                {
+                    Refresh(self, ui);
+                }
             };
+            UiGuard.Register(item, delegate { Refresh(item, ui); });
             Refresh(item, ui);
             ModHelper.SetSource(item, DreamToxinMod.MOD_ID, DreamToxinMod.MOD_NAME);
         }
@@ -303,6 +308,10 @@ public static class SepFunnel
     {
         try
         {
+            if (!UiGuard.Alive(ui.Phases) || !UiGuard.Alive(ui.Status))
+            {
+                return;                                     // the window's UI is gone (torn down by another mod)
+            }
             long oil, aqueous;
             Totals(item, out oil, out aqueous);
             long total = WaterHelper.GetTotalVolume(item);
@@ -351,7 +360,7 @@ public static class SepFunnel
         }
         catch (Exception e)
         {
-            Log.Error("separatory funnel refresh failed", e);
+            UiGuard.Fail(item, "separatory funnel refresh failed", e);
         }
     }
 

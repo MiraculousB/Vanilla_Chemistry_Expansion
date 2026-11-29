@@ -579,7 +579,7 @@ hose_fed_by,Tuyau : alimenté par {0}
 hose_end_missing,(l'autre bout n'est pas dans la boutique)
 hose_detach,Détacher
 still_name,Alambic
-still_desc,"Une plaque chauffante équipée d'un condenseur. Quand le récipient sur la plaque bout, la vapeur va d'abord dans la chambre à vapeur du condenseur (1 L, premier entré premier sorti : pleine, elle laisse échapper la vapeur la plus ancienne), puis le mode choisi la condense dans le récipient de collecte. Glissez un récipient de liquide dessus pour ajouter du liquide de refroidissement ; double-cliquez pour y placer une batterie et un récipient de collecte et choisir le mode ; clic droit pour retirer le condenseur."
+still_desc,"Une plaque chauffante équipée d'un condenseur. Quand le récipient sur la plaque bout, la vapeur va d'abord dans la chambre à vapeur du condenseur (5 L, premier entré premier sorti : pleine, elle laisse échapper la vapeur la plus ancienne), puis le mode choisi la condense dans le récipient de collecte. Glissez un récipient de liquide dessus pour ajouter du liquide de refroidissement ; double-cliquez pour y placer une batterie et un récipient de collecte et choisir le mode ; clic droit pour retirer le condenseur."
 still_label_battery,Batterie
 still_label_collect,Récipient de collecte
 still_label_modes,Mode de condensation

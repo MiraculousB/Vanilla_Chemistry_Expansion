@@ -579,7 +579,7 @@ hose_fed_by,Hose: fed from {0}
 hose_end_missing,(the other end is not in the shop)
 hose_detach,Detach
 still_name,Still
-still_desc,"A Heating Plate with a condenser fitted. When the container on the plate boils, the vapour first goes into the condenser's vapour chamber (1 L, first in first out: when it is full the oldest vapour escapes), then the chosen mode condenses it into the collecting container. Drag a liquid container onto it to add coolant; double-click it to put in a battery and a collecting container and choose the mode; right-click to take the condenser off."
+still_desc,"A Heating Plate with a condenser fitted. When the container on the plate boils, the vapour first goes into the condenser's vapour chamber (5 L, first in first out: when it is full the oldest vapour escapes), then the chosen mode condenses it into the collecting container. Drag a liquid container onto it to add coolant; double-click it to put in a battery and a collecting container and choose the mode; right-click to take the condenser off."
 still_label_battery,Battery
 still_label_collect,Collecting container
 still_label_modes,Condensing mode
